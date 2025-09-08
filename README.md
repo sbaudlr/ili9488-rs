@@ -48,11 +48,11 @@ See the [Display Data Format](https://www.displayfuture.com/Display/datasheet/co
 > For Windows, using [WSL](https://learn.microsoft.com/en-us/windows/wsl/install) and [USBIPD-WIN](https://learn.microsoft.com/en-us/windows/wsl/connect-usb) is recommended for a smoother setup experience. If using WSL, follow the Linux instructions for installations.
 
 1. Install the Rust Toolchain, https://docs.rust-embedded.org/book/intro/install.html
-    > [!NOTE]
-    >  The examples are configured for an STM32L432KC, so use
-    > ```bash
-    > rustup target add thumbv7em-none-eabihf
-    > ```
+> [!NOTE]
+>  The examples are configured for an STM32L432KC, so use
+> ```bash
+> rustup target add thumbv7em-none-eabihf
+> ```
 2. Install the debugger, the project is setup to use [probe-rs](https://probe.rs/docs/getting-started/installation/) 
 
 
