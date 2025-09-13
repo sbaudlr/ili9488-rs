@@ -20,6 +20,7 @@
 - Putting pixels on the screen
 - Change the screen orientation
 - Hardware scrolling
+- Rendering images
 - Compatible with [embedded-graphics](https://docs.rs/embedded-graphics)
 
 ## TODO
@@ -53,8 +54,15 @@ See the [Display Data Format](https://www.displayfuture.com/Display/datasheet/co
 > ```bash
 > rustup target add thumbv7em-none-eabihf
 > ```
+
 2. Install the debugger, the project is setup to use [probe-rs](https://probe.rs/docs/getting-started/installation/) 
 
+3. You might need to adjust `.cargo/config.toml`, `Cargo.toml` and possibly update pin numbers or peripherals to match the specific MCU or board you are using if it is not an STM32L432KC.
+
+   * [ ] Update `.cargo/config.toml` with the correct probe-rs command to use your specific MCU. For example for L4R5ZI-P it should be `probe-rs run --chip STM32L4R5ZITxP`. (use `probe-rs chip list` to find your chip)
+   * [ ] Update Cargo.toml to have the correct `embassy-stm32` feature. For example for L4R5ZI-P it should be `stm32l4r5zi`. Look in the `Cargo.toml` file of the `embassy-stm32` project to find the correct feature flag for your chip.
+   * [ ] If your board has a special clock or power configuration, make sure that it is set up appropriately.
+   * [ ] If your board has different pin mapping, update any pin numbers or peripherals in the given example code to match your schematic
 
 ## License
 
