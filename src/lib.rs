@@ -223,7 +223,7 @@ where
         };
 
         // Put SPI bus in known state for TFT with CS tied low
-        ili9488.command(Command::NOP, &[])?;
+        ili9488.command(Command::NoOp, &[])?;
 
         ili9488
             .reset
@@ -233,7 +233,7 @@ where
 
         // Do hardware reset by holding reset low for at least 10us
         ili9488.reset.set_low().map_err(|_| DisplayError::RSError)?;
-        let _ = delay.delay_ms(20);
+        delay.delay_ms(20);
 
         // Set high for normal operation
         ili9488
@@ -242,14 +242,14 @@ where
             .map_err(|_| DisplayError::RSError)?;
 
         // Wait for reset to complete
-        let _ = delay.delay_ms(150);
+        delay.delay_ms(150);
 
         // Do software reset
         ili9488.command(Command::SoftwareReset, &[])?;
 
         // Wait 5ms after reset before sending commands
         // and 120ms before sending Sleep Out
-        let _ = delay.delay_ms(150);
+        delay.delay_ms(150);
 
         // Initialization Sequence, taken from (https://github.com/Bodmer/TFT_eSPI/blob/master/TFT_Drivers/ILI9488_Init.h)
 
@@ -367,7 +367,7 @@ where
         } else {
             self.height
         } as u16;
-        let scroll_lines = height as u16 - fixed_top_lines - fixed_bottom_lines;
+        let scroll_lines = height - fixed_top_lines - fixed_bottom_lines;
 
         self.command(
             Command::VerticalScrollDefine,
@@ -522,7 +522,7 @@ where
     fn write_slice(&mut self, data: &[Self::PixelFormat]) -> Result {
         self.command(Command::MemoryWrite, &[])?;
         self.interface.send_data(DataFormat::U16BEIter(
-            &mut data.into_iter().map(|c| c.into_storage()),
+            &mut data.iter().map(|c| c.into_storage()),
         ))
     }
 }
@@ -664,7 +664,7 @@ where
         &mut self,
         color: <Ili9488<IFACE, RESET, PixelFormat> as Ili9488MemoryWrite>::PixelFormat,
     ) -> Result {
-        let color = core::iter::repeat(color).take(self.width * self.height);
+        let color = core::iter::repeat_n(color, self.width * self.height);
         self.draw_raw_iter(0, 0, self.width as u16, self.height as u16, color)
     }
     /// Fast way to fill the entire screen. Only works with [Rgb111] colors
@@ -676,7 +676,7 @@ where
 
         // Clear the screen with 3 bpp
         let color = (color.into_storage() << 3) | color.into_storage();
-        let mut data = core::iter::repeat(color).take(self.width * self.height / 2);
+        let mut data = core::iter::repeat_n(color, self.width * self.height / 2);
 
         self.set_window(0, 0, self.width as u16, self.height as u16)?;
         self.command(Command::MemoryWrite, &[])?;
@@ -765,7 +765,7 @@ pub enum FrameRateClockDivision {
 
 #[derive(Clone, Copy)]
 enum Command {
-    NOP = 0x00,
+    NoOp = 0x00,
     SoftwareReset = 0x01,
     SleepModeOn = 0x10,
     SleepModeOff = 0x11,

@@ -81,8 +81,10 @@ where
             let x1 = drawable_bottom_right.x as u16;
             let y1 = drawable_bottom_right.y as u16;
 
-            let data = core::iter::repeat(color)
-                .take((drawable_area.size.width * drawable_area.size.height) as usize);
+            let data = core::iter::repeat_n(
+                color,
+                (drawable_area.size.width * drawable_area.size.height) as usize,
+            );
             self.draw_raw_iter(x0, y0, x1, y1, data)
         } else {
             // No pixels are on screen
