@@ -158,7 +158,7 @@ impl PanelKind for Kind {
     fn vcom_control_command_bytes(&self) -> &[u8] {
         match self {
             Kind::Tft => &[0x00, 0x12, 0x80],
-            Kind::Ips => todo!(),
+            Kind::Ips => &[0x00, 0x4D, 0x80],
         }
     }
 
