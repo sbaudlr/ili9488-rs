@@ -23,7 +23,7 @@ use embedded_graphics::{
     text::{Alignment, Text},
 };
 
-use ili9488_rs::{Ili9488, Orientation, Rgb666Mode};
+use ili9488_rs::{Ili9488, Kind, Orientation, Rgb666Mode};
 
 // #[embassy_executor::main]
 #[entry]
@@ -70,6 +70,7 @@ fn main() -> ! {
         &mut delay,
         Orientation::LandscapeFlipped,
         Rgb666Mode,
+        Kind::Tft,
     )
     .unwrap();
     info!("Done");

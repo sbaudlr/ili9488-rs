@@ -14,7 +14,7 @@ use {defmt_rtt as _, panic_probe as _};
 
 use embedded_graphics::pixelcolor::{Rgb666, RgbColor};
 
-use ili9488_rs::{Ili9488, Orientation, Rgb111, Rgb111Mode, Rgb666Mode};
+use ili9488_rs::{Ili9488, Kind, Orientation, Rgb111, Rgb111Mode, Rgb666Mode};
 
 // #[embassy_executor::main]
 #[entry]
@@ -61,6 +61,7 @@ fn main() -> ! {
         &mut delay,
         Orientation::LandscapeFlipped,
         Rgb666Mode,
+        Kind::Tft,
     )
     .unwrap();
     info!("Done");

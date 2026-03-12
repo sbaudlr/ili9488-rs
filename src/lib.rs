@@ -134,6 +134,42 @@ pub enum ModeState {
     Off,
 }
 
+/// The kinds of panels that are supported.
+/// Different panel kinds may require different VCOM voltages,
+/// colour inversion, etc.
+pub trait PanelKind {
+    /// Command bytes to be sent along with the [`Command::VCOMControl`]
+    /// during initialization.
+    fn vcom_control_command_bytes(&self) -> &[u8];
+
+    /// Whether the panel should be set up with inverted colours by default.
+    fn invert_colours(&self) -> bool;
+}
+
+/// The default implementation of the [`PanelKind`] trait from above.
+pub enum Kind {
+    // TFT displays.
+    Tft,
+    /// IPS displays.
+    Ips,
+}
+
+impl PanelKind for Kind {
+    fn vcom_control_command_bytes(&self) -> &[u8] {
+        match self {
+            Kind::Tft => &[0x00, 0x12, 0x80],
+            Kind::Ips => todo!(),
+        }
+    }
+
+    fn invert_colours(&self) -> bool {
+        match self {
+            Kind::Tft => false,
+            Kind::Ips => true,
+        }
+    }
+}
+
 /// The ILI9488 Driver
 ///
 /// There are two method for drawing to the screen:
@@ -164,16 +200,18 @@ where
     RESET: OutputPin,
     PixelFormat: Ili9488PixelFormat,
 {
-    pub fn new<DELAY, MODE>(
+    pub fn new<DELAY, MODE, PANEL>(
         interface: IFACE,
         reset: RESET,
         delay: &mut DELAY,
         orientation: MODE,
         pixel_format: PixelFormat,
+        panel_kind: PANEL,
     ) -> Result<Self>
     where
         DELAY: DelayNs,
         MODE: Mode,
+        PANEL: PanelKind,
     {
         let mut ili9488 = Self {
             interface,
@@ -237,7 +275,14 @@ where
 
         ili9488.command(Command::PowerControl2, &[0x41])?;
 
-        ili9488.command(Command::VCOMControl, &[0x00, 0x12, 0x80])?;
+        ili9488.command(
+            Command::VCOMControl,
+            panel_kind.vcom_control_command_bytes(),
+        )?;
+
+        if panel_kind.invert_colours() {
+            ili9488.command(Command::InvertOn, &[])?;
+        }
 
         ili9488.command(Command::MemoryAccessControl, &[0x48])?; // MX, BGR
 

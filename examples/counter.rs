@@ -21,7 +21,7 @@ use embedded_graphics::{
     text::{Alignment, Text},
 };
 
-use ili9488_rs::{Ili9488, Orientation, Rgb111, Rgb666Mode};
+use ili9488_rs::{Ili9488, Kind, Orientation, Rgb111, Rgb666Mode};
 
 #[embassy_executor::main]
 async fn main(_spawner: Spawner) {
@@ -68,6 +68,7 @@ async fn main(_spawner: Spawner) {
         &mut delay,
         Orientation::LandscapeFlipped,
         Rgb666Mode,
+        Kind::Tft,
     )
     .unwrap();
     info!("Done");
