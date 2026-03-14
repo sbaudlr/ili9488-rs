@@ -207,6 +207,7 @@ where
         orientation: MODE,
         pixel_format: PixelFormat,
         panel_kind: PANEL,
+        set_gamma_curve: bool,
     ) -> Result<Self>
     where
         DELAY: DelayNs,
@@ -253,23 +254,25 @@ where
 
         // Initialization Sequence, taken from (https://github.com/Bodmer/TFT_eSPI/blob/master/TFT_Drivers/ILI9488_Init.h)
 
-        // Positive Gamma Control
-        ili9488.command(
-            Command::PositiveGammaControl,
-            &[
-                0x00, 0x03, 0x09, 0x08, 0x16, 0x0A, 0x3F, 0x78, 0x4C, 0x09, 0x0A, 0x08, 0x16, 0x1A,
-                0x0F,
-            ],
-        )?;
+        if set_gamma_curve {
+            // Positive Gamma Control
+            ili9488.command(
+                Command::PositiveGammaControl,
+                &[
+                    0x00, 0x03, 0x09, 0x08, 0x16, 0x0A, 0x3F, 0x78, 0x4C, 0x09, 0x0A, 0x08, 0x16,
+                    0x1A, 0x0F,
+                ],
+            )?;
 
-        // Negative Gamma Control
-        ili9488.command(
-            Command::NegativeGammaControl,
-            &[
-                0x00, 0x16, 0x19, 0x03, 0x0F, 0x05, 0x32, 0x45, 0x46, 0x04, 0x0E, 0x0D, 0x35, 0x37,
-                0x0F,
-            ],
-        )?;
+            // Negative Gamma Control
+            ili9488.command(
+                Command::NegativeGammaControl,
+                &[
+                    0x00, 0x16, 0x19, 0x03, 0x0F, 0x05, 0x32, 0x45, 0x46, 0x04, 0x0E, 0x0D, 0x35,
+                    0x37, 0x0F,
+                ],
+            )?;
+        }
 
         ili9488.command(Command::PowerControl1, &[0x17, 0x15])?;
 
